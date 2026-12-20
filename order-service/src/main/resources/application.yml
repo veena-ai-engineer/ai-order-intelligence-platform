@@ -4,13 +4,11 @@ server:
 spring:
   application:
     name: order-service
-
   datasource:
-    url: jdbc:postgresql://localhost:5432/orderdb
-    username: postgres
-    password: ${DB_PASSWORD}
+    url: jdbc:postgresql://localhost:5433/orders_db
+    username: order_user
+    password: Order@123
     driver-class-name: org.postgresql.Driver
-
   jpa:
     hibernate:
       ddl-auto: update
@@ -18,3 +16,17 @@ spring:
     properties:
       hibernate:
         format_sql: true
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  cache:
+    type: redis
+    redis:
+      time-to-live: 600000
+      cache-null-values: false  
+
+management:
+  endpoint:
+    health:
+      show-details: always

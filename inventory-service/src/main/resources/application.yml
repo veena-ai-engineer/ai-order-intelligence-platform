@@ -4,13 +4,11 @@ server:
 spring:
   application:
     name: inventory-service
-
   datasource:
-    url: jdbc:postgresql://localhost:5432/inventorydb
-    username: postgres
-    password: ${DB_PASSWORD}
+    url: jdbc:postgresql://localhost:5433/inventory_db
+    username: inventory_user
+    password: Inventory@123
     driver-class-name: org.postgresql.Driver
-
   jpa:
     hibernate:
       ddl-auto: update

@@ -4,13 +4,11 @@ server:
 spring:
   application:
     name: payment-service
-
   datasource:
-    url: jdbc:postgresql://localhost:5432/paymentdb
-    username: postgres
-    password: ${DB_PASSWORD}
+    url: jdbc:postgresql://localhost:5433/payments_db
+    username: payment_user
+    password: Payment@123
     driver-class-name: org.postgresql.Driver
-
   jpa:
     hibernate:
       ddl-auto: update
