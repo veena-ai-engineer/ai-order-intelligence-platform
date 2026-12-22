@@ -13,7 +13,10 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class OrderResponse {
+public class OrderResponse  implements java.io.Serializable{
+
+    private static final long serialVersionUID = 1L;
+
     private Long id;
 
     private String customerId;

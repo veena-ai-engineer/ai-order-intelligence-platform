@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import service.InventoryService;
 
+
 @RestController
 @RequiredArgsConstructor
 public class InventoryController {

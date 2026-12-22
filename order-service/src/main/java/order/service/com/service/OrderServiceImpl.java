@@ -7,9 +7,11 @@ import order.service.com.dto.OrderResponse;
 import order.service.com.entity.Order;
 import order.service.com.enums.OrderStatus;
 import order.service.com.repository.OrderRepository;
+
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
@@ -29,7 +31,6 @@ public class OrderServiceImpl implements OrderService {
 
         //convert DTO into Entity
         Order order = Order.builder().customerId(request.getCustomerId())
-                .customerId(request.getCustomerId())
                 .productId(request.getProductId())
                 .quantity(request.getQuantity())
                 .unitPrice(request.getUnitPrice())
@@ -42,6 +43,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
+    @Cacheable(value = "orders", key = "#orderId")
     public Optional<OrderResponse> findByID(Long orderId) {
         return orderRepository.findById(orderId).map(this::mapToResponse);
     }
@@ -69,6 +71,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "orders", key = "#orderId")
     public OrderResponse cancelOrder(Long orderId) {
         Order order = orderRepository.findById(orderId).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found: " + orderId));
