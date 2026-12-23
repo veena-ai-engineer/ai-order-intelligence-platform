@@ -6,22 +6,32 @@ import order.service.com.dto.OrderRequest;
 import order.service.com.dto.OrderResponse;
 import order.service.com.entity.Order;
 import order.service.com.enums.OrderStatus;
+import order.service.com.enums.OutboxStatusEnums;
+import order.service.com.event.OrderCreatedEvent;
+import order.service.com.outbox.OutboxEvent;
 import order.service.com.repository.OrderRepository;
 
+import order.service.com.repository.OutboxRepository;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
+
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class OrderServiceImpl implements OrderService {
     private final OrderRepository orderRepository;
+    private final OutboxRepository outboxRepository;
+    private final ObjectMapper objectMapper;
 
     @Override
     @Transactional
@@ -38,6 +48,40 @@ public class OrderServiceImpl implements OrderService {
                 .status(OrderStatus.CREATED).build();
 
         Order savedOrder = orderRepository.save(order);
+
+        UUID eventId = UUID.randomUUID();
+
+        OrderCreatedEvent event = new OrderCreatedEvent(
+                eventId.toString(),
+                savedOrder.getId(),
+                savedOrder.getCustomerId(),
+                savedOrder.getProductId(),
+                savedOrder.getQuantity(),
+                savedOrder.getTotalAmount(),
+                Instant.now()
+        );
+
+        String payload;
+
+        try {
+            payload = objectMapper.writeValueAsString(event);
+        } catch (JacksonException ex) {
+            throw new IllegalStateException(
+                    "Failed to serialize ORDER_CREATED event", ex
+            );
+        }
+
+        OutboxEvent outboxEvent = OutboxEvent.builder()
+                .id(eventId)
+                .aggregateType("ORDER")
+                .aggregateId(savedOrder.getId().toString())
+                .eventType("ORDER_CREATED")
+                .payload(payload)
+                .status(OutboxStatusEnums.PENDING)
+                .createdAt(Instant.now())
+                .build();
+
+        outboxRepository.save(outboxEvent);
         return mapToResponse(savedOrder);
     }
 
