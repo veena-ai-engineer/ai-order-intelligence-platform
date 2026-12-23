@@ -1,4 +1,4 @@
-package service;
+package inventory.service.com.service;
 
 import inventory.service.com.dto.InventoryResponse;
 

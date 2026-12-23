@@ -21,8 +21,9 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class InventoryServiceImplTest {
 
-    @InjectMocks
-    private InventoryServiceImpl inventoryService;
+
+        @InjectMocks
+        private inventory.service.com.service.InventoryServiceImpl inventoryService;
 
     @Mock
     private InventoryRepository inventoryRepository;

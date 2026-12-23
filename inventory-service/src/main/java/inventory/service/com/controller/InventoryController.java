@@ -7,14 +7,13 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import service.InventoryService;
 
 
 @RestController
 @RequiredArgsConstructor
 public class InventoryController {
 
-    private InventoryService inventoryService;
+    private inventory.service.com.service.InventoryService inventoryService;
 
     @PostMapping("/{productId}/reserve")
     public ResponseEntity<InventoryResponse> reserveStock(

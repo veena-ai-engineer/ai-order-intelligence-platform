@@ -3,6 +3,7 @@ package payment.service.com.serivce;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import payment.service.com.dto.PaymentRequest;
@@ -46,5 +47,23 @@ public class PaymentServiceImpl implements PaymentService {
                 .amount(payment.getAmount())
                 .status(payment.getStatus())
                 .build();
+    }
+
+    @Override
+    @Transactional
+    public PaymentResponse refundPayment(Long paymentId) {
+       Payment payment =  paymentRepository.findById(paymentId).orElseThrow(
+            ()-> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                " payment not found : " + paymentId
+            ));
+
+            if(payment.getStatus() != PaymentStatus.SUCCESS){
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                "Refund not allowed for payment status: " 
+                + payment.getStatus());
+            }
+            payment.setStatus(PaymentStatus.SUCCESS);
+            Payment savedPayment = paymentRepository.save(payment);
+            return  mapToResponse(savedPayment);
     }
 }
