@@ -21,12 +21,12 @@ public class PaymentController {
       return  ResponseEntity.status(HttpStatus.CREATED).body(paymentService.processPayment(request));
     }
 
-    @GetMapping("{/id}")
+    @GetMapping("/{id}")
     public ResponseEntity<PaymentResponse> getPayment(@PathVariable("id") Long paymentId){
        return ResponseEntity.status(HttpStatus.OK).body(paymentService.getPayment(paymentId));
     }
 
-    @PostMapping("{/id}/refund")
+    @PostMapping("/{id}/refund")
     public ResponseEntity<PaymentResponse> refundPayment(@PathVariable("id") Long paymentId){
        return ResponseEntity.status(HttpStatus.OK).body(paymentService.refundPayment(paymentId));
     }
